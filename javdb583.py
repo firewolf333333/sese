@@ -97,8 +97,14 @@ class Spider(BaseSpider):
     """四壳通用Spider - javdb583"""
 
     # 站点配置（extend 可覆盖 siteUrl / proxy / direct）
-    baseUrl = "https://javdb583.com"
-    mirrorList = ["https://javdb583.com", "https://javdb584.com", "https://javdb585.com"]
+    # 主域用可直连的 584，避免影视仓端无代理时 583 超时导致空列表
+    baseUrl = "https://javdb584.com"
+    mirrorList = [
+        "https://javdb584.com",
+        "https://javdb585.com",
+        "https://javdb586.com",
+        "https://javdb583.com",
+    ]
     header = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -170,7 +176,7 @@ class Spider(BaseSpider):
         if self.session is None and requests:
             self.session = requests.Session()
             self.session.headers.update(self.header)
-            self.session.cookies.set("over18", "1", domain="javdb583.com")
+            self.session.cookies.set("over18", "1")
         return self.session
 
     def _get_opener(self):
@@ -186,7 +192,7 @@ class Spider(BaseSpider):
             self.opener = urllib.request.build_opener(handler)
         return self.opener
 
-    def _http_get(self, url, timeout=15):
+    def _http_get(self, url, timeout=10):
         """HTTP GET；失败时尝试备用镜像域名"""
         urls = [url]
         for mirror in self.mirrorList:
@@ -202,7 +208,7 @@ class Spider(BaseSpider):
                 return html
         return ""
 
-    def _request_once(self, url, timeout=15):
+    def _request_once(self, url, timeout=10):
         sess = self._get_session()
         if sess:
             try:
